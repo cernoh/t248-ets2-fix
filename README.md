@@ -6,11 +6,12 @@ upstream `Kimplul/hid-tmff2` commit
 
 ## What is fixed
 
-- ETS2 writes `FF_AUTOCENTER=2` when it opens the evdev device. The T248 driver
-  accepted that near-zero value and wiped the user's Oversteer autocenter
-  setting, so the wheel would not self-center in game. The driver now ignores
-  value `2` for the T248 and leaves the selected autocenter strength alone.
-  An explicit `0` from Oversteer still disables centering.
+- ETS2 controls hardware centering through `FF_AUTOCENTER` events: it writes
+  `2` when it opens the evdev device and `0` once the driving session starts.
+  Both wiped the user's Oversteer autocenter setting, so the wheel would not
+  self-center in game. On the T248 the driver now ignores `FF_AUTOCENTER`
+  events from games entirely; hardware centering is owned by the `autocenter`
+  sysfs attribute below (including `0` to disable it).
 - Added a writable/readable `autocenter` sysfs attribute for the T248, default
   100%, so Oversteer can show and edit the real hardware spring value.
 - Carries the T248 pedal remap/inversion and inverted FFB direction correction

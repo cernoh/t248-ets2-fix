@@ -329,11 +329,12 @@ static void tmff2_set_autocenter(struct input_dev *dev, uint16_t value)
 		return;
 	}
 
-	/* ETS2 writes FF_AUTOCENTER=2 when it opens the device, which would
-	 * wipe the user's Oversteer autocenter setting with a near-zero force.
-	 * Leave the current strength alone for that sentinel; an explicit 0
-	 * from Oversteer still disables hardware centering. */
-	if (tmff2->hdev->product == TMT248_PC_ID && value == 2)
+	/* ETS2 writes FF_AUTOCENTER=2 when it opens the device and 0 once the
+	 * driving session starts, both of which wipe the user's Oversteer
+	 * autocenter setting. On the T248 hardware centering is owned by the
+	 * autocenter sysfs attribute (Oversteer writes it, including 0 to turn
+	 * it off), so ignore FF_AUTOCENTER events from games entirely. */
+	if (tmff2->hdev->product == TMT248_PC_ID)
 		return;
 
 	tmff2->autocenter = value;
